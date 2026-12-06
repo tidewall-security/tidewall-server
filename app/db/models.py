@@ -949,7 +949,11 @@ class NativePromptGrant(Base):
             "grant_id", "device_id", "policy_id", "session_token", "grant_generation", "policy_generation"
         ),
         UniqueConstraint("device_id", "policy_id", "session_token", "native_profile", "grant_generation"),
-        CheckConstraint("native_profile='claude-code.user-prompt-submit.1' AND agent='claude-code'"),
+        CheckConstraint(
+            "(native_profile='claude-code.user-prompt-submit.1' AND agent='claude-code') OR "
+            "(native_profile='codex-cli.user-prompt-submit.1' AND agent='codex-cli')",
+            name="ck_native_grant_source",
+        ),
         CheckConstraint("(capture_allowed=1 AND session_id IS NOT NULL) OR (capture_allowed=0 AND session_id IS NULL)"),
         _utc_timestamp("issued_at"),
         _utc_timestamp("expires_at"),
@@ -985,7 +989,10 @@ class NativePromptObservation(Base):
         UniqueConstraint("event_id", "occurrence_id", "session_id", "device_id", "policy_id", "session_token"),
         Index("ix_native_prompt_observations_session_time", "session_id", "received_at", "event_id"),
         CheckConstraint(
-            "native_profile='claude-code.user-prompt-submit.1' AND agent='claude-code' AND agent_version='2.1.330'"
+            "(native_profile='claude-code.user-prompt-submit.1' AND agent='claude-code' "
+            "AND agent_version='2.1.330') OR "
+            "(native_profile='codex-cli.user-prompt-submit.1' AND agent='codex-cli' AND agent_version='0.174.0')",
+            name="ck_native_observation_source",
         ),
         _uuid4_check("event_id"),
         _uuid4_check("occurrence_id"),

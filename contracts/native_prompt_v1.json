@@ -1025,7 +1025,10 @@
           "type": "string"
         },
         "native_profile": {
-          "const": "claude-code.user-prompt-submit.1",
+          "enum": [
+            "claude-code.user-prompt-submit.1",
+            "codex-cli.user-prompt-submit.1"
+          ],
           "title": "Native Profile",
           "type": "string"
         },
@@ -1115,7 +1118,10 @@
           "type": "string"
         },
         "native_profile": {
-          "const": "claude-code.user-prompt-submit.1",
+          "enum": [
+            "claude-code.user-prompt-submit.1",
+            "codex-cli.user-prompt-submit.1"
+          ],
           "title": "Native Profile",
           "type": "string"
         },
@@ -1155,19 +1161,56 @@
     },
     "NativeMetadata": {
       "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "agent": {
+              "const": "claude-code"
+            },
+            "agent_version": {
+              "const": "2.1.330"
+            },
+            "native_profile": {
+              "const": "claude-code.user-prompt-submit.1"
+            }
+          }
+        },
+        {
+          "properties": {
+            "agent": {
+              "const": "codex-cli"
+            },
+            "agent_version": {
+              "const": "0.174.0"
+            },
+            "native_profile": {
+              "const": "codex-cli.user-prompt-submit.1"
+            }
+          }
+        }
+      ],
       "properties": {
         "agent": {
-          "const": "claude-code",
+          "enum": [
+            "claude-code",
+            "codex-cli"
+          ],
           "title": "Agent",
           "type": "string"
         },
         "agent_version": {
-          "const": "2.1.330",
+          "enum": [
+            "2.1.330",
+            "0.174.0"
+          ],
           "title": "Agent Version",
           "type": "string"
         },
         "native_profile": {
-          "const": "claude-code.user-prompt-submit.1",
+          "enum": [
+            "claude-code.user-prompt-submit.1",
+            "codex-cli.user-prompt-submit.1"
+          ],
           "title": "Native Profile",
           "type": "string"
         },

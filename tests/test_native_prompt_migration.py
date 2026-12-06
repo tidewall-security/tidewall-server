@@ -29,7 +29,7 @@ def test_prior_collector_survives_native_upgrade_and_downgrade(tmp_path):
         before = conn.execute("SELECT * FROM access_tokens").fetchall()
     _alembic(db, "upgrade", "head")
     with sqlite3.connect(db) as conn:
-        assert conn.execute("SELECT version_num FROM alembic_version").fetchone() == ("b07f38a51d24",)
+        assert conn.execute("SELECT version_num FROM alembic_version").fetchone() == ("e5c8056fcde3",)
         assert TABLES <= {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
         assert conn.execute("SELECT COUNT(*) FROM native_prompt_grants").fetchone() == (0,)
@@ -42,7 +42,8 @@ def test_prior_collector_survives_native_upgrade_and_downgrade(tmp_path):
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
-def test_scoped_parents_and_closed_evidence_checks_on_migrated_storage(tmp_path):
+@pytest.mark.parametrize("agent", ["claude-code", "codex-cli"])
+def test_scoped_parents_and_closed_evidence_checks_on_migrated_storage(tmp_path, agent):
     from datetime import UTC, datetime, timedelta
     from uuid import uuid4
 
@@ -62,10 +63,14 @@ def test_scoped_parents_and_closed_evidence_checks_on_migrated_storage(tmp_path)
     from app.native_prompt import MODEL_IDENTITY_JSON
 
     path = tmp_path / "constraints.db"
-    _alembic(path, "upgrade", "head")
+    _alembic(path, "upgrade", "head" if agent == "codex-cli" else "b07f38a51d24")
     engine = get_engine(f"sqlite:///{path}")
     sessions = get_session_factory(engine)
     now = datetime.now(UTC)
+    profile = f"{agent}.user-prompt-submit.1"
+    version = "0.174.0" if agent == "codex-cli" else "2.1.330"
+    other_profile = ("claude-code" if agent == "codex-cli" else "codex-cli") + ".user-prompt-submit.1"
+    other_version = "2.1.330" if agent == "codex-cli" else "0.174.0"
 
     def uid():
         return str(uuid4())
@@ -76,7 +81,7 @@ def test_scoped_parents_and_closed_evidence_checks_on_migrated_storage(tmp_path)
     with sessions.begin() as db:
         db.add(NativePromptPolicyConfig(policy_id="A", generation=1))
         link = AgentSession(
-            device_id=DEVICE, policy_id="A", agent="claude-code", native_session_token="a" * 64, received_at=now
+            device_id=DEVICE, policy_id="A", agent=agent, native_session_token="a" * 64, received_at=now
         )
         db.add(link)
         db.flush()
@@ -90,14 +95,15 @@ def test_scoped_parents_and_closed_evidence_checks_on_migrated_storage(tmp_path)
             issued_at=now,
             expires_at=now + timedelta(seconds=1800),
             capability_hash="c" * 64,
-            native_profile="claude-code.user-prompt-submit.1",
+            agent=agent,
+            native_profile=profile,
         )
         obs = NativePromptObservation(
             **scope,
             session_id=link.session_id,
-            agent="claude-code",
-            agent_version="2.1.330",
-            native_profile="claude-code.user-prompt-submit.1",
+            agent=agent,
+            agent_version=version,
+            native_profile=profile,
             occurrence_id=uid(),
             received_at=now,
             expires_at=now + timedelta(days=30),
@@ -147,6 +153,19 @@ def test_scoped_parents_and_closed_evidence_checks_on_migrated_storage(tmp_path)
                 expires_at=obs.expires_at,
             )
         )
+    if agent == "claude-code":
+        _alembic(path, "upgrade", "head")
+        with sqlite3.connect(path) as connection:
+            assert connection.execute("SELECT agent FROM native_prompt_observations").fetchall() == [(agent,)]
+            for table in ("grants", "decisions", "assessments", "deliveries"):
+                assert connection.execute(f"SELECT COUNT(*) FROM native_prompt_{table}").fetchone() == (1,)
+            assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+    if agent == "codex-cli":
+        with pytest.raises(pytest.fail.Exception, match="Codex native prompt records exist"):
+            _alembic(path, "downgrade", "b07f38a51d24")
+        with sqlite3.connect(path) as connection:
+            assert connection.execute("SELECT agent FROM native_prompt_observations").fetchall() == [(agent,)]
+            assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
     # A full 1,800 seconds across UTC midnight is valid down to the last microsecond.
     with sessions.begin() as db:
         db.execute(
@@ -163,6 +182,8 @@ def test_scoped_parents_and_closed_evidence_checks_on_migrated_storage(tmp_path)
         ("grants", "issued_at='2026-01-01 12:00:00.000000',expires_at='2026-01-01 12:30:00.000001'"),
         ("grants", "session_token='" + "b" * 64 + "'"),
         ("observations", "session_token='" + "b" * 64 + "'"),
+        ("grants", f"native_profile='{other_profile}'"),
+        ("observations", f"agent_version='{other_version}'"),
         ("deliveries", "report_id='raw-free-text'"),
         ("grants", "expires_at=datetime(issued_at,'+1801 seconds')"),
         ("decisions", "policy_generation=2"),

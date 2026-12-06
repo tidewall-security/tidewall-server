@@ -366,9 +366,9 @@ def test_revocation_committed_after_reservation_before_dispatch(native, monkeypa
     c, h, s, _, model, _ = native
     real_check = decisions.evaluate_native_precheck
 
-    def withdraw(snapshot, prompt):
+    def withdraw(snapshot, prompt, *, agent):
         change(s, "grant")
-        return real_check(snapshot, prompt)
+        return real_check(snapshot, prompt, agent=agent)
 
     monkeypatch.setattr(decisions, "evaluate_native_precheck", withdraw)
     r = c.post(DECIDE, headers=h, json=request_body())

@@ -18,7 +18,15 @@ from app.db.models import (
     NativePromptPolicyConfig,
     Policy,
 )
-from app.native_prompt import NativeError, NativeGrantIssued, NativeGrantRequest, NativeMetadata, NativePolicySettings
+from app.native_prompt import (
+    SOURCE_PROFILES,
+    NativeError,
+    NativeGrantIssued,
+    NativeGrantRequest,
+    NativeMetadata,
+    NativePolicySettings,
+    SourceProfile,
+)
 from app.services.agent_event_service import DETAIL_LIFETIME, _retire_session
 from app.services.collector_identity import authorize_collector
 from app.services.native_prompt_policy import NativePolicyConfig, NativePolicyUnsupported, freeze_native_policy
@@ -84,7 +92,7 @@ def configure_native(
 
 
 def _native_session_exists(
-    session: Session, session_id: str, device_id: str, policy_id: str, token: str, now: datetime
+    session: Session, session_id: str, device_id: str, policy_id: str, token: str, profile: SourceProfile, now: datetime
 ) -> bool:
     obs = NativePromptObservation
     return bool(
@@ -97,6 +105,7 @@ def _native_session_exists(
                     obs.policy_id == policy_id,
                     obs.session_id == session_id,
                     obs.session_token == token,
+                    obs.native_profile == profile,
                     AgentSession.native_session_token == token,
                     obs.expires_at > now,
                 )
@@ -142,7 +151,7 @@ def issue_native_grant(
     if request.capture_allowed and (
         not request.session_id
         or not _native_session_exists(
-            session, request.session_id, device.id, device.policy_id, request.session_token, now
+            session, request.session_id, device.id, device.policy_id, request.session_token, request.native_profile, now
         )
     ):
         raise NativeError("unauthorized", 403)
@@ -163,6 +172,7 @@ def issue_native_grant(
         session_token=request.session_token,
         native_profile=request.native_profile,
         session_id=request.session_id,
+        agent=SOURCE_PROFILES[request.native_profile][0],
         capture_allowed=request.capture_allowed,
         grant_generation=generation,
         policy_generation=config.generation,
@@ -232,7 +242,7 @@ def authorize_native(
     if as_utc(grant.expires_at) <= as_utc(now):
         raise NativeError("grant_expired", 403)
     if grant.capture_allowed and not _native_session_exists(
-        session, grant.session_id, grant.device_id, grant.policy_id, grant.session_token, now
+        session, grant.session_id, grant.device_id, grant.policy_id, grant.session_token, grant.native_profile, now
     ):
         raise NativeError("grant_revoked", 403)
     return NativePrincipal(
@@ -261,7 +271,11 @@ def upsert_native_observation(
         .execution_options(populate_existing=True)
     )
     if event:
-        if event.session_token != principal.session_token or event.policy_id != principal.policy_id:
+        if (
+            event.session_token != principal.session_token
+            or event.policy_id != principal.policy_id
+            or event.native_profile != metadata.native_profile
+        ):
             raise NativeError("identity_conflict", 409)
         if as_utc(event.expires_at) <= as_utc(now):
             raise NativeError("request_retired", 409)

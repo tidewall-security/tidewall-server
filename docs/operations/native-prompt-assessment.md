@@ -2,7 +2,7 @@
 
 Enable the native profile only for a policy with a supported input rule set. Tidewall freezes its effective report mode,
 detector action, failure action, generic malicious-prompt detector, optional malicious and benign lists, and supported
-access rules. An access rule can inspect the qualified Claude application ID. Activation rejects unsupported controls.
+access rules. An access rule can match the callback's application ID, `claude-code` or `codex-cli`. Activation rejects unsupported controls.
 Each decision records the semantic revision of its snapshot. Editing a rule, list, report mode or failure policy can
 invalidate an in-flight decision. A fresh callback uses the updated snapshot with its existing eligible grant.
 
@@ -34,6 +34,19 @@ Allow only the Server to reach the classifier with its bearer. The device keeps 
 the separately issued session capability. These carry no administrative, viewer or model-service authority.
 
 ## Grant capture for a selected session
+
+| Agent and version | Native profile | Collector callback |
+| --- | --- | --- |
+| Claude Code 2.1.330 | `claude-code.user-prompt-submit.1` | `claude-hook` |
+| Codex CLI 0.174.0 | `codex-cli.user-prompt-submit.1` | `codex-hook` |
+
+For Codex, use `prepare-native-session --native-profile codex-cli.user-prompt-submit.1 --agent-version 0.174.0`
+with the selected session and working directory. Preparing without `--native-profile` selects Claude.
+Each grant and callback must match the prepared profile. Confirm the version of the executable used to run the hook
+separately from the version configured in Collector.
+
+Server migration `e5c8056fcde3` enables Codex storage. Downgrade to the previous schema requires a database with
+only Claude native prompt grants and observations. A downgrade refuses to proceed while Codex rows exist.
 
 1. A policy administrator sends `PUT /v1/policies/{policy_id}/native-prompt` with `{"enabled":true,"threshold":0.5}`.
    Record the returned generation and profile.

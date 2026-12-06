@@ -130,7 +130,7 @@ def _precheck(
     request = source()
     if request is None:
         raise NativeError("request_retired", 409)
-    return evaluate_native_precheck(snapshot, request.prompt)
+    return evaluate_native_precheck(snapshot, request.prompt, agent=request.observation.agent)
 
 
 @dataclass(frozen=True)

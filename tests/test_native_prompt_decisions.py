@@ -288,3 +288,61 @@ def test_assessed_identity_is_never_substituted_for_the_pinned_identity(native):
             None,
             None,
         )
+
+
+def test_codex_grant_observation_and_actual_app_rule(fleet):
+    from app.db.models import AccessRule
+
+    client, headers, sessions, principal, keys, admin = fleet
+    with sessions.begin() as db:
+        rules = db.query(RuleSet).filter_by(policy_id="A", event_type="input").one()
+        db.add(
+            AccessRule(
+                rule_set_id=rules.id,
+                name="block Codex",
+                conditions={"field": "app_id", "value": "codex-cli"},
+                then_action="block_and_stop",
+                else_action="continue",
+                sort_order=0,
+            )
+        )
+    enable(fleet)
+    model = Classifier()
+    install_service(client, sessions, model)
+    profile = "codex-cli.user-prompt-submit.1"
+    metadata = {**META, "agent": "codex-cli", "agent_version": "0.174.0", "native_profile": profile}
+    grant_body = dict(
+        device_id=principal.device_id, session_token=META["session_token"], native_profile=profile, ttl_seconds=1800
+    )
+
+    def issue_profile(**fields):
+        return client.post(grants.GRANT, headers=admin, json={**grant_body, **fields})
+
+    issued = issue_profile()
+    assert issued.status_code == 201, issued.text
+    auth = {**headers, CAP: issued.json()["capability"]}
+    assert client.post(OBS, headers=auth, json=META).status_code == 403
+    observed = client.post(OBS, headers=auth, json=metadata)
+    assert observed.status_code == 200, observed.text
+    capture = dict(capture_allowed=True, session_id=observed.json()["session_id"])
+    assert issue_profile(**{**capture, "native_profile": META["native_profile"]}).status_code == 403
+    enabled = issue_profile(**capture)
+    assert enabled.status_code == 201, enabled.text
+    auth[CAP] = enabled.json()["capability"]
+    body = request_body()
+    body["observation"] = {**metadata, "occurrence_id": str(uuid4())}
+    decision = client.post(DECIDE, headers=auth, json=body)
+    assert decision.status_code == 200, decision.text
+    assert decision.json()["reason"] == "access_rule_block"
+    assert decision.json()["returned_action"] == "deny"
+    assert model.calls == []
+    stored = client.get(
+        f"/v1/agent-sessions/{observed.json()['session_id']}/native-prompts",
+        headers=keys["viewer", "A"],
+    )
+    assert stored.status_code == 200, stored.text
+    for item in stored.json()["items"]:
+        assert (item["agent"], item["native_profile"], item["agent_version"]) == ("codex-cli", profile, "0.174.0")
+    assert len(stored.json()["items"]) == 2
+    claude_grant = issue(fleet).json()
+    assert client.post(OBS, headers={**headers, CAP: claude_grant["capability"]}, json=META).status_code == 409
