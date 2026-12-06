@@ -1,7 +1,5 @@
 """Admit the exact Codex native prompt source."""
 
-import sqlalchemy as sa
-
 from alembic import op
 
 revision = "e5c8056fcde3"
@@ -32,20 +30,44 @@ def _replace_checks(connection, *, upgrade: bool) -> None:
         connection.exec_driver_sql("BEGIN")
 
     for table_name, check_name, claude, codex in _SOURCES:
-        table = sa.Table(table_name, sa.MetaData(), autoload_with=connection)
-        source = next(
-            check
-            for check in table.constraints
-            if isinstance(check, sa.CheckConstraint)
-            and (str(check.sqltext) == claude if upgrade else check.name == check_name)
+        ddl = connection.exec_driver_sql(
+            "SELECT sql FROM sqlite_schema WHERE type='table' AND name=?", (table_name,)
+        ).scalar_one()
+        header, separator, body = ddl.partition(" (")
+        if not separator or header not in (f"CREATE TABLE {table_name}", f'CREATE TABLE "{table_name}"'):
+            raise RuntimeError(f"Unexpected native table definition for {table_name}")
+
+        original = f"CHECK ({claude})"
+        expanded = f"CONSTRAINT {check_name} CHECK (({claude}) OR ({codex}))"
+        old, new = (original, expanded) if upgrade else (expanded, original)
+        if body.count(old) != 1:
+            raise RuntimeError(f"Unexpected native source check for {table_name}")
+
+        # SQLite assigns autoindex names in constraint declaration order.
+        # Reuse the ordered DDL so reflected sets cannot renumber existing slots.
+        indexes = (
+            connection.exec_driver_sql(
+                "SELECT sql FROM sqlite_schema WHERE type='index' AND tbl_name=? AND sql IS NOT NULL ORDER BY name",
+                (table_name,),
+            )
+            .scalars()
+            .all()
         )
-        # Explicit reflection preserves the other unnamed CHECK constraints.
-        table.constraints.remove(source)
-        table.append_constraint(
-            sa.CheckConstraint(f"({claude}) OR ({codex})", name=check_name) if upgrade else sa.CheckConstraint(claude)
+        scratch = f"_native_source_{table_name}"
+        connection.exec_driver_sql(f'CREATE TABLE "{scratch}" ({body.replace(old, new, 1)}')
+        names = (
+            connection.exec_driver_sql("SELECT name FROM pragma_table_info(?) ORDER BY cid", (table_name,))
+            .scalars()
+            .all()
         )
-        with op.batch_alter_table(table_name, copy_from=table, recreate="always"):
-            pass
+        columns = ", ".join('"' + name.replace('"', '""') + '"' for name in names)
+        connection.exec_driver_sql(
+            f'INSERT INTO "{scratch}" (rowid, {columns}) SELECT rowid, {columns} FROM "{table_name}"'
+        )
+        connection.exec_driver_sql(f'DROP TABLE "{table_name}"')
+        connection.exec_driver_sql(f'ALTER TABLE "{scratch}" RENAME TO "{table_name}"')
+        for index in indexes:
+            connection.exec_driver_sql(index)
 
 
 def upgrade() -> None:

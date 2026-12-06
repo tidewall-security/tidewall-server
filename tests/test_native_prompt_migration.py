@@ -154,6 +154,75 @@ def test_scoped_parents_and_closed_evidence_checks_on_migrated_storage(tmp_path,
             )
         )
     if agent == "claude-code":
+        from pathlib import Path
+        from runpy import run_path
+
+        from sqlalchemy import create_engine, event
+
+        def table_state():
+            with sqlite3.connect(path) as connection:
+                return {
+                    table: (
+                        connection.execute("SELECT sql FROM sqlite_schema WHERE name=?", (table,)).fetchone()[0],
+                        connection.execute(f"SELECT rowid, * FROM {table}").fetchall(),
+                    )
+                    for table in sorted(TABLES)
+                }
+
+        def index_layout():
+            with sqlite3.connect(path) as connection:
+                return {
+                    (table, name): (
+                        unique,
+                        origin,
+                        partial,
+                        connection.execute("SELECT sql FROM sqlite_schema WHERE name=?", (name,)).fetchone()[0],
+                        connection.execute("SELECT * FROM pragma_index_xinfo(?) ORDER BY seqno", (name,)).fetchall(),
+                    )
+                    for table in ("native_prompt_grants", "native_prompt_observations")
+                    for _, name, unique, origin, partial in connection.execute(
+                        "SELECT * FROM pragma_index_list(?)", (table,)
+                    )
+                }
+
+        with sqlite3.connect(path) as connection:
+            connection.execute("UPDATE native_prompt_grants SET rowid=57")
+            connection.execute("UPDATE native_prompt_observations SET rowid=82")
+        prior_layout = index_layout()
+        prior_state = table_state()
+        revision = Path(__file__).resolve().parents[1] / "alembic/versions/e5c8056fcde3_codex_native_prompt_source.py"
+        migration = run_path(str(revision))
+        migration_engine = create_engine(f"sqlite:///{path}")
+
+        @event.listens_for(migration_engine, "before_cursor_execute")
+        def fail_before_rebuilding_observations(_conn, _cursor, statement, *_):
+            if statement.startswith('CREATE TABLE "_native_source_native_prompt_observations"'):
+                raise RuntimeError("injected second-table failure")
+
+        try:
+            with pytest.raises(RuntimeError, match="injected second-table failure"), migration_engine.begin() as conn:
+                migration["_replace_checks"](conn, upgrade=True)
+        finally:
+            migration_engine.dispose()
+        assert table_state() == prior_state
+        assert index_layout() == prior_layout
+        with sqlite3.connect(path) as connection:
+            assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+            assert (
+                connection.execute("SELECT name FROM sqlite_schema WHERE name LIKE '_native_source_%'").fetchall() == []
+            )
+
+        for _ in range(3):
+            _alembic(path, "upgrade", "head")
+            assert index_layout() == prior_layout
+            assert {table: rows for table, (_, rows) in table_state().items()} == {
+                table: rows for table, (_, rows) in prior_state.items()
+            }
+            _alembic(path, "downgrade", "b07f38a51d24")
+            assert index_layout() == prior_layout
+            assert {table: rows for table, (_, rows) in table_state().items()} == {
+                table: rows for table, (_, rows) in prior_state.items()
+            }
         _alembic(path, "upgrade", "head")
         with sqlite3.connect(path) as connection:
             assert connection.execute("SELECT agent FROM native_prompt_observations").fetchall() == [(agent,)]
