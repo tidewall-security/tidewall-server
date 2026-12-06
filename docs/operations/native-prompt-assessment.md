@@ -2,7 +2,8 @@
 
 Enable the native profile only for a policy with a supported input rule set. Tidewall freezes its effective report mode,
 detector action, failure action, generic malicious-prompt detector, optional malicious and benign lists, and supported
-access rules. An access rule can match the callback's application ID, `claude-code` or `codex-cli`. Activation rejects unsupported controls.
+access rules. An access rule can match the callback's application ID, `claude-code` or `codex-cli`.
+Activation rejects unsupported controls.
 Each decision records the semantic revision of its snapshot. Editing a rule, list, report mode or failure policy can
 invalidate an in-flight decision. A fresh callback uses the updated snapshot with its existing eligible grant.
 
