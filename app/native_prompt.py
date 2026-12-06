@@ -3,7 +3,7 @@
 import json
 from dataclasses import asdict
 from datetime import datetime
-from typing import Annotated, ClassVar, Literal, Self, TypeVar
+from typing import Annotated, ClassVar, Final, Literal, Self, TypeVar
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
@@ -19,7 +19,16 @@ Generation = Annotated[int, Field(ge=1, le=9_007_199_254_740_991)]
 Counter = Annotated[int, Field(ge=0, le=2_147_483_647)]
 Score = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 Profile = Literal["tidewall.prompt-injection.1"]
-SourceProfile = Literal["claude-code.user-prompt-submit.1"]
+CLAUDE_PROFILE: Final = "claude-code.user-prompt-submit.1"
+CODEX_PROFILE: Final = "codex-cli.user-prompt-submit.1"
+SourceProfile = Literal["claude-code.user-prompt-submit.1", "codex-cli.user-prompt-submit.1"]
+SourceAgent = Literal["claude-code", "codex-cli"]
+SourceVersion = Literal["2.1.330", "0.174.0"]
+SOURCE_PROFILES: dict[SourceProfile, tuple[SourceAgent, SourceVersion]] = {
+    CLAUDE_PROFILE: ("claude-code", "2.1.330"),
+    CODEX_PROFILE: ("codex-cli", "0.174.0"),
+}
+
 InputState = Literal["complete", "capture_disabled", "input_too_large", "unsupported"]
 Reason = Literal[
     "clean",
@@ -76,12 +85,35 @@ class WireModel(BaseModel):
     byte_limit: ClassVar[int] = 2048
 
 
-class NativeMetadata(WireModel):
+class NativeSource(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "oneOf": [
+                {
+                    "properties": {
+                        "agent": {"const": agent},
+                        "native_profile": {"const": profile},
+                        "agent_version": {"const": version},
+                    }
+                }
+                for profile, (agent, version) in SOURCE_PROFILES.items()
+            ],
+        }
+    )
+    agent: SourceAgent
+    native_profile: SourceProfile
+    agent_version: SourceVersion
+
+    @model_validator(mode="after")
+    def check_source(self) -> Self:
+        if SOURCE_PROFILES[self.native_profile] != (self.agent, self.agent_version):
+            raise ValueError("invalid native source")
+        return self
+
+
+class NativeMetadata(WireModel, NativeSource):
     version: Version
     occurrence_id: UUID4
-    agent: Literal["claude-code"]
-    native_profile: SourceProfile
-    agent_version: Literal["2.1.330"]
     session_token: Hex64
 
 

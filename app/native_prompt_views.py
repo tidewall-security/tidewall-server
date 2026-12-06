@@ -16,9 +16,9 @@ from app.native_prompt import (
     Failed,
     Hex64,
     InputState,
+    NativeSource,
     NotRequested,
     Reason,
-    SourceProfile,
     Stage,
     Unavailable,
     Unsupported,
@@ -53,13 +53,10 @@ class DecisionView(BaseModel):
     delivery_reports: list[ReportSummary]
 
 
-class ObservationView(BaseModel):
+class ObservationView(NativeSource):
     event_id: UUID4
     occurrence_id: UUID4
     session_id: UUID4
-    agent: Literal["claude-code"]
-    agent_version: Literal["2.1.330"]
-    native_profile: SourceProfile
     received_at: datetime
     decision: DecisionView | None
 

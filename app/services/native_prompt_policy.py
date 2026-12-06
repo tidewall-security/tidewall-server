@@ -297,12 +297,14 @@ def freeze_native_policy(session: Session, policy_id: str, config: NativePolicyC
     )
 
 
-def evaluate_native_precheck(snapshot: NativePolicySnapshot, text: str | None) -> Precheck:
+def evaluate_native_precheck(
+    snapshot: NativePolicySnapshot, text: str | None, *, agent: str = "claude-code"
+) -> Precheck:
     """Evaluate admitted metadata and, if present, the exact validated complete prompt."""
     if text is not None and not isinstance(text, str):
         raise TypeError("expected one admitted prompt string or None")
     try:
-        result = evaluate_access_rules([rule.for_evaluator() for rule in snapshot.rules], {"app_id": "claude-code"})
+        result = evaluate_access_rules([rule.for_evaluator() for rule in snapshot.rules], {"app_id": agent})
     except ValueError:
         return Precheck("access_rule_block")
     if result["blocked"]:

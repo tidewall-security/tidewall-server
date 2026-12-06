@@ -258,3 +258,19 @@ def test_model_tokens_immutable_with_strict_json_array():
     values["class_token_ids"][0] = float(values["class_token_ids"][0])
     with pytest.raises(ValidationError):
         PinnedModel.model_validate(values)
+
+
+@pytest.mark.parametrize("mask", range(8))
+def test_native_profile_tuple_is_exact_in_dto_and_schema(mask):
+    from app.native_prompt import NativeError, NativeMetadata, parse_wire
+
+    codex = dict(agent="codex-cli", native_profile="codex-cli.user-prompt-submit.1", agent_version="0.174.0")
+    metadata = {**META, **{k: v for bit, (k, v) in enumerate(codex.items()) if mask & (1 << bit)}}
+    schema = json.loads((Path(__file__).resolve().parents[1] / "contracts/native_prompt_v1.json").read_bytes())
+    if mask in (0, 7):
+        assert parse_wire(json.dumps(metadata).encode(), NativeMetadata).agent == metadata["agent"]
+        assert _schema_validator(schema, "NativeMetadata").is_valid(metadata)
+    else:
+        with pytest.raises(NativeError, match="invalid_request"):
+            parse_wire(json.dumps(metadata).encode(), NativeMetadata)
+        assert not _schema_validator(schema, "NativeMetadata").is_valid(metadata)
