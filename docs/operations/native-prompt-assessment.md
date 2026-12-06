@@ -1,5 +1,8 @@
 # Operate native prompt assessment
 
+For the pinned macOS arm64 Codex prompt preview, follow the
+[Tidewall Collector Codex quickstart](https://github.com/tidewall-security/tidewall-collector/blob/main/docs/codex-quickstart.md).
+
 Enable the native profile only for a policy with a supported input rule set. Tidewall freezes its effective report mode,
 detector action, failure action, generic malicious-prompt detector, optional malicious and benign lists, and supported
 access rules. An access rule can match the callback's application ID, `claude-code` or `codex-cli`.
