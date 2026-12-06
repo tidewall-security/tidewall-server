@@ -3,7 +3,7 @@
 import json
 from dataclasses import asdict
 from datetime import datetime
-from typing import Annotated, ClassVar, Literal, Self, TypeVar
+from typing import Annotated, ClassVar, Final, Literal, Self, TypeVar
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
@@ -19,8 +19,8 @@ Generation = Annotated[int, Field(ge=1, le=9_007_199_254_740_991)]
 Counter = Annotated[int, Field(ge=0, le=2_147_483_647)]
 Score = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 Profile = Literal["tidewall.prompt-injection.1"]
-CLAUDE_PROFILE = "claude-code.user-prompt-submit.1"
-CODEX_PROFILE = "codex-cli.user-prompt-submit.1"
+CLAUDE_PROFILE: Final = "claude-code.user-prompt-submit.1"
+CODEX_PROFILE: Final = "codex-cli.user-prompt-submit.1"
 SourceProfile = Literal["claude-code.user-prompt-submit.1", "codex-cli.user-prompt-submit.1"]
 SourceAgent = Literal["claude-code", "codex-cli"]
 SourceVersion = Literal["2.1.330", "0.174.0"]
