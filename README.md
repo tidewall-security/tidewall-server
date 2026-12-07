@@ -96,9 +96,14 @@ flowchart TB
 
 ## Quick Start
 
-Tidewall always requires authentication. On a database with no API keys you
-supply the first one via `BOOTSTRAP_KEY`; only its hash is stored, and it is
-never logged or printed. There is no unauthenticated mode.
+Tidewall always requires authentication. On a database with no API keys,
+supply the first key via `BOOTSTRAP_KEY`. The Server stores only its hash.
+The examples keep the generated key in the current shell for the first request.
+
+For selected native Codex prompt submissions with the separate Qwen detector,
+follow the [Tidewall Collector Codex quickstart](https://github.com/tidewall-security/tidewall-collector/blob/main/docs/codex-quickstart.md).
+It specifies the supported macOS arm64 setup, source revisions, locked install,
+and artifact verification. The regular guard API setup follows below.
 
 ### Docker (recommended)
 
@@ -107,7 +112,6 @@ git clone https://github.com/tidewall-security/tidewall-server.git
 cd tidewall-server
 
 export BOOTSTRAP_KEY="ak_$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
-echo "Save this — it is your first admin key: $BOOTSTRAP_KEY"
 
 docker compose up --build
 ```
@@ -119,7 +123,6 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e .
 
 export BOOTSTRAP_KEY="ak_$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
-echo "Save this — it is your first admin key: $BOOTSTRAP_KEY"
 
 python -m app
 ```
@@ -211,7 +214,8 @@ at least the vault TTL. Nothing is re-encrypted; old rows simply expire.
 
 ## Agent session investigations
 
-The collector fixture workflow imports explicitly selected synthetic Claude Code
+[Tidewall Collector](https://github.com/tidewall-security/tidewall-collector)
+imports explicitly selected synthetic Claude Code
 transcript and hook files. A policy administrator creates a registration token
 with purpose `collector_write`, a policy binding and `pre_authorized=false`.
 Use the collector CLI's `enrol` command with the pinned server origin, a fresh
@@ -228,6 +232,14 @@ without a native session identifier appear under **Unassigned observations**.
 The agent build is unknown for these fixtures. **Not assessed** describes every
 observation, including rows where the source reported no gaps. Collector health
 shows the last retained heartbeat and reported cumulative loss counts.
+
+For the native workflow, the [Codex quickstart](https://github.com/tidewall-security/tidewall-collector/blob/main/docs/codex-quickstart.md)
+covers selected Codex CLI 0.174.0 prompt submissions on macOS arm64 with the
+separate Qwen detector on Apple MPS. Sessions starts with metadata. Transient
+prompt assessment requires a device- and session-bound administrator capture
+grant and local opt-in. The preview covers prompt admission and blocking in
+that setup. See [native prompt operations](docs/operations/native-prompt-assessment.md)
+for policy setup, decision inspection and capture withdrawal.
 
 Authenticated metadata reads return `items` and `next_cursor`:
 
