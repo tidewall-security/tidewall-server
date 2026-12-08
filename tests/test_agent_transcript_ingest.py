@@ -89,7 +89,7 @@ def test_transcript_receipts_share_legacy_ordinals_and_preserve_canonical_bytes(
         assert db.get(CollectorProgress, other).high_water == 1
 
 
-def test_transcript_route_is_exact_and_uses_only_approved_collector_authority(store):
+def test_transcript_route_is_exact_and_uses_only_approved_collector_authority(store, monkeypatch):
     client, writer, sessions, _ = store
     path_variants = (
         "/v1/guard",
@@ -108,7 +108,13 @@ def test_transcript_route_is_exact_and_uses_only_approved_collector_authority(st
     assert client.post(TRANSCRIPTS, json=payload).status_code == 401
     assert client.post(TRANSCRIPTS, headers=writer, json={"version": 2}).status_code == 422
     admin = _key(sessions, role="admin", policy_id="A")
-    assert client.post(TRANSCRIPTS, headers=admin, json=payload).status_code == 403
+    with monkeypatch.context() as patch:
+
+        async def unexpected_body(*args):
+            pytest.fail("unapproved principal reached the transcript body reader")
+
+        patch.setattr("app.routes.collector_ingest._body", unexpected_body)
+        assert client.post(TRANSCRIPTS, headers=admin, content=b"{").status_code == 403
     assert client.post(TRANSCRIPTS, headers=writer, json=payload | {"enrollment_id": str(uuid4())}).status_code == 403
     with sessions.begin() as db:
         row = db.get(Device, DEVICE)
