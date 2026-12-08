@@ -27,7 +27,11 @@ from app.utils import as_utc
 # /openapi.json used to be here, which published the full surface of a security
 # control plane to anyone who could reach the port. The schema is still
 # retrievable with a bearer token.
-_COLLECTOR_WRITES = {"/v1/collector/observations", "/v1/collector/heartbeat"}
+_COLLECTOR_WRITES = {
+    "/v1/collector/observations",
+    "/v1/collector/heartbeat",
+    "/v2/collector/observations",
+}
 
 _NATIVE_WRITES = frozenset(
     {"/v1/native-prompt/observations", "/v1/native-prompt/decisions", "/v1/native-prompt/deliveries"}

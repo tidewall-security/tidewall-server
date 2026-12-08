@@ -17,6 +17,7 @@ from app.agent_events import (
     parse_batch,
     parse_heartbeat,
 )
+from app.agent_transcripts import TranscriptBatch, TranscriptReceipt, parse_transcript_batch
 from app.auth.dependencies import require_collector
 from app.services.agent_event_service import heartbeat, ingest
 from app.services.collector_identity import CollectorPrincipal
@@ -47,6 +48,13 @@ async def _batch(request: Request) -> Batch | JSONResponse:
         return JSONResponse(exc.refusal.model_dump(), status_code=422)
 
 
+async def _transcript_batch(request: Request) -> TranscriptBatch | JSONResponse:
+    try:
+        return parse_transcript_batch(await _body(request, MAX_BATCH_BYTES))
+    except WireError as exc:
+        return JSONResponse(exc.refusal.model_dump(), status_code=422)
+
+
 async def _report(request: Request) -> Heartbeat | JSONResponse:
     try:
         return parse_heartbeat(await _body(request, MAX_HEARTBEAT_BYTES))
@@ -64,6 +72,18 @@ def observations(
     principal: Annotated[CollectorPrincipal, Depends(require_collector)],
     batch: Annotated[Batch | JSONResponse, Depends(_batch)],
 ) -> Receipt | JSONResponse:
+    if isinstance(batch, JSONResponse):
+        return batch
+    with request.app.state.session_factory() as session:
+        return ingest(session, principal, batch, _now)
+
+
+@router.post("/v2/collector/observations", response_model=TranscriptReceipt)
+def transcript_observations(
+    request: Request,
+    principal: Annotated[CollectorPrincipal, Depends(require_collector)],
+    batch: Annotated[TranscriptBatch | JSONResponse, Depends(_transcript_batch)],
+) -> TranscriptReceipt | JSONResponse:
     if isinstance(batch, JSONResponse):
         return batch
     with request.app.state.session_factory() as session:

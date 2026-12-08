@@ -81,7 +81,7 @@ def deny_device_credentials(request: Request) -> None:
 
 
 def require_collector(request: Request) -> CollectorPrincipal:
-    """Only the dedicated access-token middleware branch sets this identity."""
+    """Require the approved collector identity set for an exact collector write route."""
     principal = getattr(request.state, "collector_principal", None)
     if not isinstance(principal, CollectorPrincipal):
         raise HTTPException(status_code=403, detail="Collector authority required")

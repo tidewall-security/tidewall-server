@@ -1,10 +1,12 @@
 """Commit metadata-only collector reports under live device authority."""
 
+import base64
 import hashlib
 import json
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from typing import overload
 
 from fastapi import HTTPException
 from sqlalchemy import delete, select, text, update
@@ -21,6 +23,15 @@ from app.agent_events import (
     Row,
     Stored,
     canonical_observation_bytes,
+)
+from app.agent_transcripts import (
+    TranscriptBatch,
+    TranscriptObservation,
+    TranscriptReceipt,
+    TranscriptRow,
+)
+from app.agent_transcripts import (
+    canonical_observation_bytes as canonical_transcript_bytes,
 )
 from app.db.models import (
     AgentObservation,
@@ -92,14 +103,25 @@ def _retire_session(session: Session, session_id: str, received: datetime) -> bo
     return True
 
 
-def _session_id(session: Session, progress: CollectorProgress, obs: Observation, received: datetime) -> str | None:
-    if obs.native_session_token is None:
+def _transcript_session_key(wire_token: str) -> str:
+    # The validated wire token encodes 32 bytes. This 47-character storage key
+    # is injective and its dot puts it outside the native 64-hex token space.
+    return "ct1." + base64.urlsafe_b64encode(bytes.fromhex(wire_token)).rstrip(b"=").decode("ascii")
+
+
+def _session_id(
+    session: Session, progress: CollectorProgress, obs: Observation | TranscriptObservation, received: datetime
+) -> str | None:
+    token = obs.native_session_token
+    if token is None:
         return None
+    if isinstance(obs, TranscriptObservation):
+        token = _transcript_session_key(token)
     scope = dict(
         device_id=progress.device_id,
         policy_id=progress.policy_id,
         agent=obs.agent,
-        native_session_token=obs.native_session_token,
+        native_session_token=token,
     )
     stored = session.scalar(select(AgentSession).filter_by(**scope))
     if stored is not None and as_utc(stored.received_at) + DETAIL_LIFETIME <= received:
@@ -115,7 +137,7 @@ def _session_id(session: Session, progress: CollectorProgress, obs: Observation,
 def _apply_source(
     session: Session,
     progress: CollectorProgress,
-    row: Row,
+    row: Row | TranscriptRow,
     canonical: bytes,
     digest: str,
     received: datetime,
@@ -161,10 +183,13 @@ def _apply_source(
 def _record_row(
     session: Session,
     progress: CollectorProgress,
-    row: Row,
+    row: Row | TranscriptRow,
     received: datetime,
 ) -> Stored | Rejected:
-    canonical = canonical_observation_bytes(row.observation)
+    obs = row.observation
+    canonical = (
+        canonical_transcript_bytes(obs) if isinstance(obs, TranscriptObservation) else canonical_observation_bytes(obs)
+    )
     digest = hashlib.sha256(canonical).hexdigest()
     identity = dict(device_id=progress.device_id, ordinal=row.ordinal, digest=digest)
     previous = session.get(CollectorOutcome, identity)
@@ -208,10 +233,23 @@ def _record_row(
     return disposition
 
 
-def ingest(session: Session, principal: CollectorPrincipal, batch: Batch, now: Callable[[], datetime]) -> Receipt:
+@overload
+def ingest(session: Session, principal: CollectorPrincipal, batch: Batch, now: Callable[[], datetime]) -> Receipt: ...
+
+
+@overload
+def ingest(
+    session: Session, principal: CollectorPrincipal, batch: TranscriptBatch, now: Callable[[], datetime]
+) -> TranscriptReceipt: ...
+
+
+def ingest(
+    session: Session, principal: CollectorPrincipal, batch: Batch | TranscriptBatch, now: Callable[[], datetime]
+) -> Receipt | TranscriptReceipt:
+    receipt_type = TranscriptReceipt if isinstance(batch, TranscriptBatch) else Receipt
     with _authorized_write(session, principal, batch.enrollment_id, now) as (progress, received):
-        receipt = Receipt(
-            version=1,
+        receipt = receipt_type(
+            version=batch.version,
             enrollment_id=batch.enrollment_id,
             batch_id=batch.batch_id,
             results=[_record_row(session, progress, row, received) for row in batch.rows],
