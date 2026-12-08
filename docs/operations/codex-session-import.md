@@ -18,10 +18,11 @@ The file supplies the native IDs and CLI version. A recorded invocation
 does not verify a filesystem effect, classifier decision or policy block.
 Native prompt sessions have independent identities and capture grants.
 
-A retry may replay an already committed batch. The Server returns the
-existing receipt without adding observations. Install the compatible Server
-before sending selected transcript rows. An older receiver can refuse the
-request and the Collector keeps the metadata for retry. Read access remains
+A retry may replay an already committed batch. The Server returns a fresh
+receipt for the submitted batch. Previously stored rows receive a duplicate
+outcome with their original event IDs. Install the compatible Server before
+sending selected transcript rows. An older receiver can refuse the request
+and the Collector keeps the metadata for retry. Read access remains
 policy-scoped. Revoke the device to stop its writes. Local offboarding
 erases the device's queue and key, while Server history follows the existing
 deletion and same-installation recovery operations. The source file remains
