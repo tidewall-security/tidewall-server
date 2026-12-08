@@ -100,12 +100,12 @@ class TranscriptObservation(_WireModel):
             elif self.kind == "tool.call":
                 if link_gaps not in ({"missing_native_tool_call_id"}, {"duplicate_tool_call"}):
                     raise ValueError("unlinked call requires a call gap")
-            elif link_gaps not in (
+            elif self.tool_name is not None or link_gaps not in (
                 {"missing_tool_call"},
                 {"missing_native_tool_call_id", "missing_tool_call"},
                 {"ambiguous_tool_result"},
             ):
-                raise ValueError("unlinked result requires a result gap")
+                raise ValueError("unlinked result requires a result gap and forbids a tool name")
         return self
 
     @property

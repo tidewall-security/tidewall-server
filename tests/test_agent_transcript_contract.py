@@ -6,7 +6,9 @@ import pytest
 
 from app import agent_events
 
-VECTORS = json.loads((Path(__file__).resolve().parents[1] / "contracts/codex_transcript_v2_vectors.json").read_text())
+CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
+VECTORS = json.loads((CONTRACTS / "codex_transcript_v2_vectors.json").read_text())
+SCHEMA = json.loads((CONTRACTS / "codex_transcript_v2.json").read_text())
 EXAMPLES = {entry["name"]: entry["observation"] for entry in VECTORS["observations"]}
 ENROLLMENT = VECTORS["receipt"]["body"]["enrollment_id"]
 BATCH = VECTORS["receipt"]["body"]["batch_id"]
@@ -115,18 +117,28 @@ def test_batch_framing_and_integrity_take_precedence_over_bad_row(wire, fault):
         wire.parse_transcript_batch(data)
 
 
-def test_published_schema_covers_wire_vectors_and_discriminates_tuples(wire):
+def test_published_schema_accepts_wire_vectors():
     from jsonschema import Draft202012Validator
 
-    schema_path = Path(__file__).resolve().parents[1] / "contracts/codex_transcript_v2.json"
-    schema = json.loads(schema_path.read_text())
-    Draft202012Validator.check_schema(schema)
-    receipt_validator = Draft202012Validator(schema | {"$ref": "#/$defs/TranscriptReceipt"})
-    batch_validator = Draft202012Validator(schema)
+    Draft202012Validator.check_schema(SCHEMA)
+    receipt_validator = Draft202012Validator(SCHEMA | {"$ref": "#/$defs/TranscriptReceipt"})
+    batch_validator = Draft202012Validator(SCHEMA)
     receipt_validator.validate(VECTORS["receipt"]["body"])
     for example in EXAMPLES.values():
         batch_validator.validate(batch(example))
-    for vector in VECTORS["invalid_observations"]:
+
+
+@pytest.mark.parametrize(
+    "vector",
+    [
+        vector
+        for vector in VECTORS["invalid_observations"]
         # Calendar validity and sorted array order are semantic DTO checks.
-        if vector["name"] not in ("invalid_calendar_time", "unordered_gap"):
-            assert not batch_validator.is_valid(batch(changed_observation(vector))), vector["name"]
+        if vector["name"] not in ("invalid_calendar_time", "unordered_gap")
+    ],
+    ids=lambda entry: entry["name"],
+)
+def test_published_schema_rejects_disallowed_observations(vector):
+    from jsonschema import Draft202012Validator
+
+    assert not Draft202012Validator(SCHEMA).is_valid(batch(changed_observation(vector)))

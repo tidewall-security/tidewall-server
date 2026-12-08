@@ -205,6 +205,33 @@
           "skipped_content"
         ]
       }
+    },
+    {
+      "base": "orphan_result",
+      "name": "orphan_result_claims_tool_name",
+      "remove": [],
+      "set": {
+        "tool_name": "exec_command"
+      }
+    },
+    {
+      "base": "orphan_result",
+      "name": "ambiguous_result_claims_tool_name",
+      "remove": [],
+      "set": {
+        "gaps": [
+          "ambiguous_tool_result"
+        ],
+        "tool_name": "write_stdin"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "adapter_version_trailing_lf",
+      "remove": [],
+      "set": {
+        "adapter_version": "1.2.3\n"
+      }
     }
   ],
   "observations": [
