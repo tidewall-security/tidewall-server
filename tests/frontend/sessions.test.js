@@ -152,3 +152,30 @@ it('shows native policy preparation and separately attributed reports with unkno
   expect(panel.textContent).not.toContain('stale-native');
   expect(panel.textContent).not.toContain('actual-revision');
 });
+
+it('shows selected transcript provenance, incomplete coverage and recorded linkage as text', async () => {
+  const {calls} = start();
+  calls[0].resolve(page([session('selected-transcript')]));
+  await tick();
+  document.querySelector('#sessions button').click();
+  const transcript = {...obs('tool.call'), agent:'codex-cli', channel:'transcript', agent_version:'0.174.0',
+    source_profile:'codex-cli.transcript.1', adapter_version:'1.0.0', availability:'metadata_only', gaps:[],
+    received_at:'2026-12-08T04:06:00Z', event_id:'transcript-event', device_id:'fixture-device',
+    source_at:'2026-12-08T04:05:06.123Z', tool_name:'exec_command', tool_call_correlation:'<img src=x>',
+    provenance:{record_origin:'parser_generated', byte_position:97, part:1, parser_evidence_version:1}};
+  calls.find(c => c.url.endsWith('/observations')).resolve(page([
+    transcript, {...transcript, kind:'tool.result', gaps:['missing_tool_call'], tool_name:null, tool_call_correlation:null},
+  ]));
+  calls.find(c => c.url.endsWith('/native-prompts')).resolve(page([]));
+  await tick();
+  const detail = document.querySelector('#observations');
+  const [call, orphan] = [...detail.querySelectorAll('article')].map(node => node.textContent);
+  for (const label of ['Selected Codex transcript', 'Reported version', '0.174.0', 'codex-cli.transcript.1',
+      'Not assessed', 'Recorded call correlation · <img src=x>', 'Recorded tool · exec_command', 'parser_generated',
+      '2026-12-08T04:05:06.123Z']) expect(call).toContain(label);
+  expect(call).not.toContain('undefined');
+  expect(orphan).toContain('Incomplete coverage · missing_tool_call');
+  expect(orphan).not.toContain('Recorded call correlation');
+  expect(detail.querySelector('img')).toBeNull();
+  expect(detail.textContent).not.toMatch(/executed|blocked|allowed/i);
+});

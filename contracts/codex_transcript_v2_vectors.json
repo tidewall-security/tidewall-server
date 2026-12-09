@@ -1,0 +1,480 @@
+{
+  "invalid_observations": [
+    {
+      "base": "session_start",
+      "name": "wrong_agent",
+      "remove": [],
+      "set": {
+        "agent": "claude-code"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "native_prompt_profile",
+      "remove": [],
+      "set": {
+        "source_profile": "codex-cli.user-prompt-submit.1"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "unknown_codex_version",
+      "remove": [],
+      "set": {
+        "agent_version": "0.175.0"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "unknown_upstream",
+      "remove": [],
+      "set": {
+        "upstream_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "unknown_kind",
+      "remove": [],
+      "set": {
+        "kind": "file.read"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "unknown_channel",
+      "remove": [],
+      "set": {
+        "source.channel": "hook"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "session_generated_only",
+      "remove": [],
+      "set": {
+        "source.record_origin": "native"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "numeric_evidence_boolean",
+      "remove": [],
+      "set": {
+        "source.parser_evidence_version": true
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "native_session_required",
+      "remove": [
+        "native_session_token"
+      ],
+      "set": {}
+    },
+    {
+      "base": "session_start",
+      "name": "missing_session_contradiction",
+      "remove": [],
+      "set": {
+        "gaps": [
+          "missing_native_session_id"
+        ]
+      }
+    },
+    {
+      "base": "unsupported_sensor",
+      "name": "empty_sensor_gaps",
+      "remove": [],
+      "set": {
+        "gaps": []
+      }
+    },
+    {
+      "base": "qualified_invocation",
+      "name": "unknown_tool_label",
+      "remove": [],
+      "set": {
+        "tool_name": "canary"
+      }
+    },
+    {
+      "base": "qualified_invocation",
+      "name": "unknown_tool_without_gap",
+      "remove": [],
+      "set": {
+        "tool_name": "unknown"
+      }
+    },
+    {
+      "base": "qualified_invocation",
+      "name": "absent_tool_link_without_gap",
+      "remove": [
+        "native_tool_call_token"
+      ],
+      "set": {}
+    },
+    {
+      "base": "orphan_result",
+      "name": "orphan_result_claims_link",
+      "remove": [],
+      "set": {
+        "native_tool_call_token": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "base": "qualified_invocation",
+      "name": "duplicate_call_claims_link",
+      "remove": [],
+      "set": {
+        "gaps": [
+          "duplicate_tool_call"
+        ]
+      }
+    },
+    {
+      "base": "qualified_invocation",
+      "name": "ambiguous_call",
+      "remove": [
+        "native_tool_call_token"
+      ],
+      "set": {
+        "gaps": [
+          "ambiguous_tool_result"
+        ]
+      }
+    },
+    {
+      "base": "native_record_prompt",
+      "name": "prompt_claims_tool",
+      "remove": [],
+      "set": {
+        "tool_name": "exec_command"
+      }
+    },
+    {
+      "base": "native_record_prompt",
+      "name": "explicit_optional_null",
+      "remove": [],
+      "set": {
+        "source_at": null
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "invalid_calendar_time",
+      "remove": [],
+      "set": {
+        "source_at": "2026-02-30T04:05:06Z"
+      }
+    },
+    {
+      "base": "native_record_prompt",
+      "name": "extra_record_metadata",
+      "remove": [],
+      "set": {
+        "prompt": "private-canary"
+      }
+    },
+    {
+      "base": "native_record_prompt",
+      "name": "extra_source_metadata",
+      "remove": [],
+      "set": {
+        "source.path": "private-canary"
+      }
+    },
+    {
+      "base": "unsupported_sensor",
+      "name": "repeated_gap",
+      "remove": [],
+      "set": {
+        "gaps": [
+          "unsupported_content",
+          "unsupported_content"
+        ]
+      }
+    },
+    {
+      "base": "unsupported_sensor",
+      "name": "unordered_gap",
+      "remove": [],
+      "set": {
+        "gaps": [
+          "unsupported_content",
+          "skipped_content"
+        ]
+      }
+    },
+    {
+      "base": "orphan_result",
+      "name": "orphan_result_claims_tool_name",
+      "remove": [],
+      "set": {
+        "tool_name": "exec_command"
+      }
+    },
+    {
+      "base": "orphan_result",
+      "name": "ambiguous_result_claims_tool_name",
+      "remove": [],
+      "set": {
+        "gaps": [
+          "ambiguous_tool_result"
+        ],
+        "tool_name": "write_stdin"
+      }
+    },
+    {
+      "base": "session_start",
+      "name": "adapter_version_trailing_lf",
+      "remove": [],
+      "set": {
+        "adapter_version": "1.2.3\n"
+      }
+    }
+  ],
+  "observations": [
+    {
+      "canonical": "{\"adapter_version\":\"1.0.0\",\"agent\":\"codex-cli\",\"agent_version\":\"0.174.0\",\"availability\":\"metadata_only\",\"gaps\":[],\"kind\":\"session.start\",\"native_session_token\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"source\":{\"byte_position\":1,\"channel\":\"transcript\",\"parser_evidence_version\":1,\"parser_logical_token\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"parser_observation_token\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"part\":0,\"record_origin\":\"parser_generated\",\"record_token\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"stream_token\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"},\"source_at\":\"2026-12-08T04:05:06.123Z\",\"source_profile\":\"codex-cli.transcript.1\",\"upstream_sha\":\"7ec2891b0904dad621bb13f24312121d05d4ca03\"}",
+      "name": "session_start",
+      "observation": {
+        "adapter_version": "1.0.0",
+        "agent": "codex-cli",
+        "agent_version": "0.174.0",
+        "availability": "metadata_only",
+        "gaps": [],
+        "kind": "session.start",
+        "native_session_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": {
+          "byte_position": 1,
+          "channel": "transcript",
+          "parser_evidence_version": 1,
+          "parser_logical_token": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "parser_observation_token": "1111111111111111111111111111111111111111111111111111111111111111",
+          "part": 0,
+          "record_origin": "parser_generated",
+          "record_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "stream_token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "source_at": "2026-12-08T04:05:06.123Z",
+        "source_profile": "codex-cli.transcript.1",
+        "upstream_sha": "7ec2891b0904dad621bb13f24312121d05d4ca03"
+      },
+      "sha256": "65850aa432c77ad0f9125d08bb1fa66183d67c3ac4b4bc09115e6ef0827dc213"
+    },
+    {
+      "canonical": "{\"adapter_version\":\"1.0.0\",\"agent\":\"codex-cli\",\"agent_version\":\"0.174.0\",\"availability\":\"metadata_only\",\"gaps\":[],\"kind\":\"prompt\",\"native_session_token\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"source\":{\"byte_position\":33,\"channel\":\"transcript\",\"parser_evidence_version\":1,\"parser_logical_token\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"parser_observation_token\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"part\":1,\"record_origin\":\"native\",\"record_token\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"stream_token\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"},\"source_profile\":\"codex-cli.transcript.1\",\"upstream_sha\":\"7ec2891b0904dad621bb13f24312121d05d4ca03\"}",
+      "name": "native_record_prompt",
+      "observation": {
+        "adapter_version": "1.0.0",
+        "agent": "codex-cli",
+        "agent_version": "0.174.0",
+        "availability": "metadata_only",
+        "gaps": [],
+        "kind": "prompt",
+        "native_session_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": {
+          "byte_position": 33,
+          "channel": "transcript",
+          "parser_evidence_version": 1,
+          "parser_logical_token": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "parser_observation_token": "2222222222222222222222222222222222222222222222222222222222222222",
+          "part": 1,
+          "record_origin": "native",
+          "record_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "stream_token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "source_profile": "codex-cli.transcript.1",
+        "upstream_sha": "7ec2891b0904dad621bb13f24312121d05d4ca03"
+      },
+      "sha256": "7a86ca291d926bd7310ee523032da7abf9f1dc1b58832cb50d38d4776eb90946"
+    },
+    {
+      "canonical": "{\"adapter_version\":\"1.0.0\",\"agent\":\"codex-cli\",\"agent_version\":\"0.174.0\",\"availability\":\"metadata_only\",\"gaps\":[],\"kind\":\"tool.call\",\"native_session_token\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"native_tool_call_token\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"source\":{\"byte_position\":65,\"channel\":\"transcript\",\"parser_evidence_version\":1,\"parser_logical_token\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"parser_observation_token\":\"3333333333333333333333333333333333333333333333333333333333333333\",\"part\":1,\"record_origin\":\"parser_generated\",\"record_token\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"stream_token\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"},\"source_profile\":\"codex-cli.transcript.1\",\"tool_name\":\"exec_command\",\"upstream_sha\":\"7ec2891b0904dad621bb13f24312121d05d4ca03\"}",
+      "name": "qualified_invocation",
+      "observation": {
+        "adapter_version": "1.0.0",
+        "agent": "codex-cli",
+        "agent_version": "0.174.0",
+        "availability": "metadata_only",
+        "gaps": [],
+        "kind": "tool.call",
+        "native_session_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "native_tool_call_token": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "source": {
+          "byte_position": 65,
+          "channel": "transcript",
+          "parser_evidence_version": 1,
+          "parser_logical_token": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "parser_observation_token": "3333333333333333333333333333333333333333333333333333333333333333",
+          "part": 1,
+          "record_origin": "parser_generated",
+          "record_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "stream_token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "source_profile": "codex-cli.transcript.1",
+        "tool_name": "exec_command",
+        "upstream_sha": "7ec2891b0904dad621bb13f24312121d05d4ca03"
+      },
+      "sha256": "a8a04e3954b03baa7bc1f42a0b314575b0b50c22c739af158f683497319ec2ca"
+    },
+    {
+      "canonical": "{\"adapter_version\":\"1.0.0\",\"agent\":\"codex-cli\",\"agent_version\":\"0.174.0\",\"availability\":\"metadata_only\",\"gaps\":[],\"kind\":\"tool.result\",\"native_session_token\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"native_tool_call_token\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"source\":{\"byte_position\":97,\"channel\":\"transcript\",\"parser_evidence_version\":1,\"parser_logical_token\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"parser_observation_token\":\"4444444444444444444444444444444444444444444444444444444444444444\",\"part\":1,\"record_origin\":\"parser_generated\",\"record_token\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"stream_token\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"},\"source_profile\":\"codex-cli.transcript.1\",\"tool_name\":\"exec_command\",\"upstream_sha\":\"7ec2891b0904dad621bb13f24312121d05d4ca03\"}",
+      "name": "qualified_result",
+      "observation": {
+        "adapter_version": "1.0.0",
+        "agent": "codex-cli",
+        "agent_version": "0.174.0",
+        "availability": "metadata_only",
+        "gaps": [],
+        "kind": "tool.result",
+        "native_session_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "native_tool_call_token": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "source": {
+          "byte_position": 97,
+          "channel": "transcript",
+          "parser_evidence_version": 1,
+          "parser_logical_token": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "parser_observation_token": "4444444444444444444444444444444444444444444444444444444444444444",
+          "part": 1,
+          "record_origin": "parser_generated",
+          "record_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "stream_token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "source_profile": "codex-cli.transcript.1",
+        "tool_name": "exec_command",
+        "upstream_sha": "7ec2891b0904dad621bb13f24312121d05d4ca03"
+      },
+      "sha256": "4c70e7d4df33d3ee3c39db33632acec95032ed8375ec1a395f7b755a687cb9f6"
+    },
+    {
+      "canonical": "{\"adapter_version\":\"1.0.0\",\"agent\":\"codex-cli\",\"agent_version\":\"0.174.0\",\"availability\":\"metadata_only\",\"gaps\":[\"missing_tool_call\"],\"kind\":\"tool.result\",\"native_session_token\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"source\":{\"byte_position\":129,\"channel\":\"transcript\",\"parser_evidence_version\":1,\"parser_logical_token\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"parser_observation_token\":\"5555555555555555555555555555555555555555555555555555555555555555\",\"part\":1,\"record_origin\":\"parser_generated\",\"record_token\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"stream_token\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"},\"source_profile\":\"codex-cli.transcript.1\",\"upstream_sha\":\"7ec2891b0904dad621bb13f24312121d05d4ca03\"}",
+      "name": "orphan_result",
+      "observation": {
+        "adapter_version": "1.0.0",
+        "agent": "codex-cli",
+        "agent_version": "0.174.0",
+        "availability": "metadata_only",
+        "gaps": [
+          "missing_tool_call"
+        ],
+        "kind": "tool.result",
+        "native_session_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": {
+          "byte_position": 129,
+          "channel": "transcript",
+          "parser_evidence_version": 1,
+          "parser_logical_token": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "parser_observation_token": "5555555555555555555555555555555555555555555555555555555555555555",
+          "part": 1,
+          "record_origin": "parser_generated",
+          "record_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "stream_token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "source_profile": "codex-cli.transcript.1",
+        "upstream_sha": "7ec2891b0904dad621bb13f24312121d05d4ca03"
+      },
+      "sha256": "f2ef0335f84e9b1a59e88aa64a46f0d2ea7ac74b9fc46605188e4bea9084ae62"
+    },
+    {
+      "canonical": "{\"adapter_version\":\"1.0.0\",\"agent\":\"codex-cli\",\"agent_version\":\"0.174.0\",\"availability\":\"unsupported\",\"gaps\":[\"unsupported_content\"],\"kind\":\"sensor\",\"native_session_token\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"source\":{\"byte_position\":161,\"channel\":\"transcript\",\"parser_evidence_version\":1,\"parser_logical_token\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"parser_observation_token\":\"6666666666666666666666666666666666666666666666666666666666666666\",\"part\":0,\"record_origin\":\"parser_generated\",\"record_token\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"stream_token\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"},\"source_profile\":\"codex-cli.transcript.1\",\"upstream_sha\":\"7ec2891b0904dad621bb13f24312121d05d4ca03\"}",
+      "name": "unsupported_sensor",
+      "observation": {
+        "adapter_version": "1.0.0",
+        "agent": "codex-cli",
+        "agent_version": "0.174.0",
+        "availability": "unsupported",
+        "gaps": [
+          "unsupported_content"
+        ],
+        "kind": "sensor",
+        "native_session_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": {
+          "byte_position": 161,
+          "channel": "transcript",
+          "parser_evidence_version": 1,
+          "parser_logical_token": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "parser_observation_token": "6666666666666666666666666666666666666666666666666666666666666666",
+          "part": 0,
+          "record_origin": "parser_generated",
+          "record_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "stream_token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "source_profile": "codex-cli.transcript.1",
+        "upstream_sha": "7ec2891b0904dad621bb13f24312121d05d4ca03"
+      },
+      "sha256": "5134dc54e352836a6556e3b1aee28374621ca2bd55412398c473f9bd1f02f08d"
+    },
+    {
+      "canonical": "{\"adapter_version\":\"1.0.0\",\"agent\":\"codex-cli\",\"agent_version\":\"0.174.0\",\"availability\":\"unsupported\",\"gaps\":[\"unsupported_content\"],\"kind\":\"tool.call\",\"native_session_token\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"native_tool_call_token\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"source\":{\"byte_position\":193,\"channel\":\"transcript\",\"parser_evidence_version\":1,\"parser_logical_token\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"parser_observation_token\":\"7777777777777777777777777777777777777777777777777777777777777777\",\"part\":1,\"record_origin\":\"parser_generated\",\"record_token\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"stream_token\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"},\"source_profile\":\"codex-cli.transcript.1\",\"tool_name\":\"unknown\",\"upstream_sha\":\"7ec2891b0904dad621bb13f24312121d05d4ca03\"}",
+      "name": "unknown_invocation",
+      "observation": {
+        "adapter_version": "1.0.0",
+        "agent": "codex-cli",
+        "agent_version": "0.174.0",
+        "availability": "unsupported",
+        "gaps": [
+          "unsupported_content"
+        ],
+        "kind": "tool.call",
+        "native_session_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "native_tool_call_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "source": {
+          "byte_position": 193,
+          "channel": "transcript",
+          "parser_evidence_version": 1,
+          "parser_logical_token": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "parser_observation_token": "7777777777777777777777777777777777777777777777777777777777777777",
+          "part": 1,
+          "record_origin": "parser_generated",
+          "record_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "stream_token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "source_profile": "codex-cli.transcript.1",
+        "tool_name": "unknown",
+        "upstream_sha": "7ec2891b0904dad621bb13f24312121d05d4ca03"
+      },
+      "sha256": "7767727d6a3b2c379a74213481ea1103c56db4aefcc0efe56bb5c5112ddc2bdf"
+    }
+  ],
+  "receipt": {
+    "body": {
+      "batch_id": "12345678-abcd-4000-8000-000000000002",
+      "enrollment_id": "12345678-abcd-4000-8000-000000000001",
+      "results": [
+        {
+          "digest": "65850aa432c77ad0f9125d08bb1fa66183d67c3ac4b4bc09115e6ef0827dc213",
+          "event_id": "12345678-abcd-4000-8000-000000000003",
+          "ordinal": 40,
+          "outcome": "accepted"
+        },
+        {
+          "digest": "7a86ca291d926bd7310ee523032da7abf9f1dc1b58832cb50d38d4776eb90946",
+          "event_id": "12345678-abcd-4000-8000-000000000003",
+          "ordinal": 41,
+          "outcome": "duplicate"
+        },
+        {
+          "digest": "a8a04e3954b03baa7bc1f42a0b314575b0b50c22c739af158f683497319ec2ca",
+          "ordinal": 42,
+          "outcome": "rejected",
+          "reason": "identity_conflict"
+        },
+        {
+          "digest": "4c70e7d4df33d3ee3c39db33632acec95032ed8375ec1a395f7b755a687cb9f6",
+          "ordinal": 43,
+          "outcome": "rejected",
+          "reason": "retired_ordinal"
+        }
+      ],
+      "version": 2
+    },
+    "outcomes": [
+      "accepted",
+      "duplicate",
+      "server_conflict",
+      "retired_ordinal"
+    ]
+  }
+}

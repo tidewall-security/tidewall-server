@@ -15,6 +15,7 @@ from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import and_, case, func, select, text, tuple_
 from sqlalchemy.orm import Session, load_only
 
+from app.agent_transcripts import PROFILE as CODEX_TRANSCRIPT_PROFILE
 from app.auth.dependencies import require_role
 from app.db.models import (
     AgentObservation,
@@ -149,14 +150,27 @@ def sessions(request: Request, limit: Limit = 50, cursor: str | None = None, pol
 def _observation(row: AgentObservation) -> dict:
     obs = json.loads(row.observation_json)
     source = obs["source"]
+    if obs.get("source_profile") == CODEX_TRANSCRIPT_PROFILE:
+        token = obs.get("native_tool_call_token")
+        correlation = (
+            hashlib.sha256(f"tidewall:transcript-tool-call:v1:{row.session_id}:{token}".encode("ascii")).hexdigest()
+            if token is not None
+            else None
+        )
+        profile = dict(
+            agent_version=obs["agent_version"],
+            source_profile=obs["source_profile"],
+            tool_call_correlation=correlation,
+        )
+    else:
+        profile = dict(agent_version="unknown", fixture_profile=obs["fixture_profile"])
     return dict(
         event_id=row.event_id,
         session_id=row.session_id,
         device_id=row.device_id,
         policy_id=row.policy_id,
         agent=row.agent,
-        agent_version="unknown",
-        fixture_profile=obs["fixture_profile"],
+        **profile,
         adapter_version=obs["adapter_version"],
         upstream_sha=obs["upstream_sha"],
         kind=obs["kind"],

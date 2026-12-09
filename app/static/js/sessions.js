@@ -40,17 +40,27 @@
   function observationCard(row) {
     const card = document.createElement('article');
     const source = row.provenance || {};
+    const transcript = row.source_profile === 'codex-cli.transcript.1';
+    const coverage = transcript
+      ? (row.gaps.length ? 'Incomplete coverage · ' + row.gaps.join(', ') : 'Coverage · No gaps reported')
+      : 'Gaps · ' + (row.gaps.length ? row.gaps.join(', ') : 'None reported');
+    const version = transcript
+      ? 'Selected Codex transcript · ' + row.agent + ' · Reported version ' + row.agent_version
+      : (row.agent || 'Agent') + ' version ' + row.agent_version;
     card.append(element('h3', row.kind + ' · ' + row.channel),
       element('span', 'Not assessed', 'assessment'),
       element('p', 'Source availability · ' + row.availability),
-      element('p', 'Gaps · ' + (row.gaps.length ? row.gaps.join(', ') : 'None reported')),
+      element('p', coverage),
       element('p', 'Server received ' + row.received_at + ' · Source time ' + (row.source_at || 'unknown')),
-      element('p', (row.agent || 'Agent') + ' version ' + row.agent_version + ' · Adapter ' + row.adapter_version +
-        ' · Profile ' + row.fixture_profile));
+      element('p', version + ' · Adapter ' + row.adapter_version + ' · Profile ' +
+        (row.source_profile || row.fixture_profile)));
     if (source.native_event) card.append(element('p', 'Native hook · ' + source.native_event));
     if (source.record_origin) card.append(element('p', 'Record origin · ' + source.record_origin +
       ' · Byte ' + source.byte_position + ' · Part ' + source.part + ' · Evidence version ' + source.parser_evidence_version));
-    if (row.tool_name) card.append(element('p', 'Reported tool · ' + row.tool_name));
+    if (row.tool_name) card.append(element('p', (transcript ? 'Recorded tool · ' : 'Reported tool · ') + row.tool_name));
+    if (transcript && row.tool_call_correlation) {
+      card.append(element('p', 'Recorded call correlation · ' + row.tool_call_correlation));
+    }
     card.append(element('p', 'Event ' + row.event_id + ' · Device ' + row.device_id));
     return card;
   }

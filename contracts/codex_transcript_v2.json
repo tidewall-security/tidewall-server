@@ -1,0 +1,810 @@
+{
+  "$defs": {
+    "Rejected": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "ordinal": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Ordinal",
+          "type": "integer"
+        },
+        "outcome": {
+          "const": "rejected",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "identity_conflict",
+            "retired_ordinal"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ordinal",
+        "digest",
+        "outcome",
+        "reason"
+      ],
+      "title": "Rejected",
+      "type": "object"
+    },
+    "Stored": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "event_id": {
+          "maxLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "ordinal": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Ordinal",
+          "type": "integer"
+        },
+        "outcome": {
+          "enum": [
+            "accepted",
+            "duplicate"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ordinal",
+        "digest",
+        "outcome",
+        "event_id"
+      ],
+      "title": "Stored",
+      "type": "object"
+    },
+    "Transcript": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_position": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Byte Position",
+          "type": "integer"
+        },
+        "channel": {
+          "const": "transcript",
+          "title": "Channel",
+          "type": "string"
+        },
+        "parser_evidence_version": {
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Parser Evidence Version",
+          "type": "integer"
+        },
+        "parser_logical_token": {
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Logical Token",
+          "type": "string"
+        },
+        "parser_observation_token": {
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Parser Observation Token",
+          "type": "string"
+        },
+        "part": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Part",
+          "type": "integer"
+        },
+        "record_origin": {
+          "enum": [
+            "native",
+            "parser_generated"
+          ],
+          "title": "Record Origin",
+          "type": "string"
+        },
+        "record_token": {
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Record Token",
+          "type": "string"
+        },
+        "stream_token": {
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Stream Token",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel",
+        "parser_observation_token",
+        "parser_logical_token",
+        "parser_evidence_version",
+        "stream_token",
+        "byte_position",
+        "part",
+        "record_token",
+        "record_origin"
+      ],
+      "title": "Transcript",
+      "type": "object"
+    },
+    "TranscriptBatch": {
+      "additionalProperties": false,
+      "properties": {
+        "batch_id": {
+          "maxLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Batch Id",
+          "type": "string"
+        },
+        "enrollment_id": {
+          "maxLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Enrollment Id",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/TranscriptRow"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "version": {
+          "maximum": 2,
+          "minimum": 2,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "enrollment_id",
+        "batch_id",
+        "rows"
+      ],
+      "title": "TranscriptBatch",
+      "type": "object"
+    },
+    "TranscriptObservation": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "gaps": {
+              "not": {
+                "contains": {
+                  "enum": [
+                    "missing_native_session_id"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "gaps"
+          ]
+        },
+        {
+          "if": {
+            "properties": {
+              "gaps": {
+                "contains": {
+                  "const": "content_truncated"
+                }
+              }
+            },
+            "required": [
+              "gaps"
+            ]
+          },
+          "then": {
+            "properties": {
+              "availability": {
+                "const": "truncated"
+              }
+            },
+            "required": [
+              "availability"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "sensor"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "gaps": {
+                "minItems": 1
+              }
+            },
+            "required": [
+              "gaps"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "sensor",
+                  "session.start"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "record_origin": {
+                    "const": "parser_generated"
+                  }
+                },
+                "required": [
+                  "record_origin"
+                ]
+              }
+            },
+            "required": [
+              "source"
+            ]
+          }
+        },
+        {
+          "else": {
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "native_tool_call_token"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "tool_name"
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "gaps": {
+                    "not": {
+                      "contains": {
+                        "enum": [
+                          "ambiguous_tool_result",
+                          "duplicate_tool_call",
+                          "missing_native_tool_call_id",
+                          "missing_tool_call"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "gaps"
+                ]
+              }
+            ]
+          },
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "tool.call",
+                  "tool.result"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "else": {
+              "else": {
+                "not": {
+                  "required": [
+                    "tool_name"
+                  ]
+                },
+                "oneOf": [
+                  {
+                    "allOf": [
+                      {
+                        "properties": {
+                          "gaps": {
+                            "contains": {
+                              "const": "missing_tool_call"
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "gaps": {
+                            "not": {
+                              "contains": {
+                                "enum": [
+                                  "ambiguous_tool_result",
+                                  "duplicate_tool_call",
+                                  "missing_native_tool_call_id"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "properties": {
+                          "gaps": {
+                            "contains": {
+                              "const": "missing_native_tool_call_id"
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "gaps": {
+                            "contains": {
+                              "const": "missing_tool_call"
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "gaps": {
+                            "not": {
+                              "contains": {
+                                "enum": [
+                                  "ambiguous_tool_result",
+                                  "duplicate_tool_call"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "properties": {
+                          "gaps": {
+                            "contains": {
+                              "const": "ambiguous_tool_result"
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "gaps": {
+                            "not": {
+                              "contains": {
+                                "enum": [
+                                  "duplicate_tool_call",
+                                  "missing_native_tool_call_id",
+                                  "missing_tool_call"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "tool.call"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "oneOf": [
+                  {
+                    "allOf": [
+                      {
+                        "properties": {
+                          "gaps": {
+                            "contains": {
+                              "const": "missing_native_tool_call_id"
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "gaps": {
+                            "not": {
+                              "contains": {
+                                "enum": [
+                                  "ambiguous_tool_result",
+                                  "duplicate_tool_call",
+                                  "missing_tool_call"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "properties": {
+                          "gaps": {
+                            "contains": {
+                              "const": "duplicate_tool_call"
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "gaps": {
+                            "not": {
+                              "contains": {
+                                "enum": [
+                                  "ambiguous_tool_result",
+                                  "missing_native_tool_call_id",
+                                  "missing_tool_call"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "gaps"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "if": {
+              "required": [
+                "native_tool_call_token"
+              ]
+            },
+            "then": {
+              "properties": {
+                "gaps": {
+                  "not": {
+                    "contains": {
+                      "enum": [
+                        "ambiguous_tool_result",
+                        "duplicate_tool_call",
+                        "missing_native_tool_call_id",
+                        "missing_tool_call"
+                      ]
+                    }
+                  }
+                }
+              },
+              "required": [
+                "gaps"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tool_name": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "tool_name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "gaps": {
+                "contains": {
+                  "const": "unsupported_content"
+                }
+              }
+            },
+            "required": [
+              "gaps"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "adapter_version": {
+          "maxLength": 24,
+          "not": {
+            "pattern": "[\\r\\n\\u2028\\u2029]"
+          },
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "agent": {
+          "const": "codex-cli",
+          "title": "Agent",
+          "type": "string"
+        },
+        "agent_version": {
+          "const": "0.174.0",
+          "title": "Agent Version",
+          "type": "string"
+        },
+        "availability": {
+          "enum": [
+            "metadata_only",
+            "capture_disabled",
+            "redacted",
+            "truncated",
+            "unsupported",
+            "source_unavailable"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "gaps": {
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "malformed_record",
+                  "content_truncated",
+                  "missing_tool_call",
+                  "missing_native_session_id",
+                  "missing_native_tool_call_id",
+                  "unsupported_content",
+                  "skipped_content",
+                  "other_parser_gap"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "duplicate_tool_call",
+                  "ambiguous_tool_result"
+                ],
+                "type": "string"
+              }
+            ]
+          },
+          "maxItems": 8,
+          "title": "Gaps",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "kind": {
+          "enum": [
+            "session.start",
+            "prompt",
+            "tool.call",
+            "tool.result",
+            "sensor"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "native_session_token": {
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Native Session Token",
+          "type": "string"
+        },
+        "native_tool_call_token": {
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Transcript"
+        },
+        "source_at": {
+          "maxLength": 27,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$",
+          "type": "string"
+        },
+        "source_profile": {
+          "const": "codex-cli.transcript.1",
+          "title": "Source Profile",
+          "type": "string"
+        },
+        "tool_name": {
+          "enum": [
+            "exec_command",
+            "write_stdin",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "upstream_sha": {
+          "const": "7ec2891b0904dad621bb13f24312121d05d4ca03",
+          "title": "Upstream Sha",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "agent",
+        "agent_version",
+        "source_profile",
+        "upstream_sha",
+        "adapter_version",
+        "kind",
+        "availability",
+        "gaps",
+        "native_session_token"
+      ],
+      "title": "TranscriptObservation",
+      "type": "object"
+    },
+    "TranscriptReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "batch_id": {
+          "maxLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Batch Id",
+          "type": "string"
+        },
+        "enrollment_id": {
+          "maxLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Enrollment Id",
+          "type": "string"
+        },
+        "results": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Stored"
+              },
+              {
+                "$ref": "#/$defs/Rejected"
+              }
+            ]
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Results",
+          "type": "array"
+        },
+        "version": {
+          "maximum": 2,
+          "minimum": 2,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "enrollment_id",
+        "batch_id",
+        "results"
+      ],
+      "title": "TranscriptReceipt",
+      "type": "object"
+    },
+    "TranscriptRow": {
+      "additionalProperties": false,
+      "properties": {
+        "observation": {
+          "$ref": "#/$defs/TranscriptObservation"
+        },
+        "ordinal": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Ordinal",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ordinal",
+        "observation"
+      ],
+      "title": "TranscriptRow",
+      "type": "object"
+    }
+  },
+  "$ref": "#/$defs/TranscriptBatch",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "TranscriptBatch request and TranscriptReceipt response. Wire JSON uses strict integers, distinct object keys, depth at most 12 and UTF-8. Rows use strictly increasing ordinals and distinct source keys. Gap codes are sorted and timestamps must denote real instants. Canonical observation JSON uses sorted keys, ASCII escaping, compact separators and omission of absent optional keys.",
+  "title": "Tidewall selected Codex transcript metadata v2",
+  "x-tidewall-limits": {
+    "batch_bytes": 65536,
+    "observation_bytes": 4096,
+    "receipt_bytes": 65536,
+    "snapshot_bytes": 4194304,
+    "snapshot_frame_bytes": 65536,
+    "snapshot_observations": 512,
+    "snapshot_projected_bytes": 262144
+  }
+}
